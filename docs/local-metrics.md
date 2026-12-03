@@ -11,10 +11,13 @@ reads the three configurations in `metrics-config.yml`.
 - A clean checkout at `~/Work/robertogogoni` for automatic publishing.
 - Network access to GitHub and GitHub Container Registry.
 
-The script asks `gh` for its existing token at run time. It passes the token to
-the container through a private temporary environment file, removes that file
-after rendering, and never writes the token to the repository. The container
-needs the token to query GitHub; use a narrowly scoped token when available.
+The script reads `PROFILE_METRICS_GITHUB_TOKEN` when it is set, and otherwise
+asks `gh` for its existing token. It passes the token to the container through
+a private temporary environment file, removes that file after rendering, and
+never writes the token to the repository. The container needs the token to
+query GitHub; use a narrowly scoped token when available. Cloud Agents log in
+to `gh` as the Cursor GitHub App, which cannot read this profile's repositories,
+so set `PROFILE_METRICS_GITHUB_TOKEN` there.
 
 ## Run manually
 
