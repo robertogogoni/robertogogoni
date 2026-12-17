@@ -51,9 +51,16 @@ def read_jobs():
 
 
 def read_token():
-    token = run(["gh", "auth", "token"], capture=True).stdout.strip()
-    if not token or "\n" in token:
-        raise ValueError("GitHub CLI did not provide a usable token")
+    # Cloud agents authenticate gh as the Cursor GitHub App, which cannot see
+    # this profile's repositories. A scoped token in the environment is used
+    # instead, without replacing the agent's stored gh login.
+    token = os.environ.get("PROFILE_METRICS_GITHUB_TOKEN", "").strip()
+    if not token:
+        token = run(["gh", "auth", "token"], capture=True).stdout.strip()
+    if not token or "\n" in token or "\r" in token:
+        raise ValueError(
+            "No usable GitHub token from PROFILE_METRICS_GITHUB_TOKEN or the GitHub CLI"
+        )
     return token
 
 
